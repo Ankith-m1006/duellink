@@ -127,7 +127,7 @@ function flags(f, mode) {
   const pctIn = h('input', { class: 'input', type: 'number', min: 0, max: 100, step: 5, value: imgCfg.rollout_percent ?? 0, style: 'width:90px', 'aria-label': 'Image rollout percent' });
   fill($('#flags'), 
     h('h3', {}, 'Flags (moderation + rollout)'),
-    h('p', { class: 'small muted', style: 'margin:0' }, `Flag reads: ${mode.flags === 'live' ? 'Flagsmith (live)' : 'mock store (no keys in this deployment)'}. Admin writes: ${mode.admin === 'live' ? 'Flagsmith Admin API' : 'mock store'}.`),
+    h('p', { class: 'small muted', style: 'margin:0' }, `Flag reads: ${mode.flags === 'live' ? 'Flagsmith (live)' : 'mock store (no keys in this deployment)'}. Admin writes: ${mode.admin === 'live' ? 'Flagsmith Admin API' : 'mock store'}. Store: ${last?.store === 'upstash' ? 'Upstash Redis (shared)' : 'in-memory (demo only: on Vercel each server instance has its own copy until Upstash is connected)'}.`),
     h('div', { class: 'flagrow' }, h('div', {}, h('code', {}, 'post_vote_cta'), h('div', { class: 'small muted' }, 'Multivariate experiment flag: plain_link / your_turn_card')), h('span', { class: 'pill ok' }, last?.local?.rolledOut ? `100% ${last.local.rolledOut}` : 'experiment')),
     h('div', { class: 'flagrow' }, h('div', {}, h('code', {}, 'post_vote_cta_copy'), h('div', { class: 'small muted' }, 'JSON remote config: the words on both arms')), h('span', { class: 'pill mute' }, 'JSON')),
     h('div', { class: 'flagrow' }, h('div', {}, h('code', {}, 'kill_switch'), h('div', { class: 'small muted' }, 'Abuse response: stop new duels (and images) without a redeploy. Voting keeps working.')),
