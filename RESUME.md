@@ -10,7 +10,10 @@ Live (MOCK mode): https://duellink-six.vercel.app (/, /d/<id>, /v/<id>, /lab). V
 - [x] Step 2: backend (lib/, api/, server.mjs) + tests.
 - [x] Step 3: frontend (create, vote + post-vote variant, verdict, lab).
 - [x] Step 4: scripts/simulate.mjs (offline A/A: false ship 2.0% of 400 runs; power 10%->20% at 200/arm: 82%; sim traffic through the API, tagged sim), scripts/setup-flagsmith.mjs, og.png, self-hosted fonts.
-- [x] Step 5: README, docs/LAUNCH-POSTS.md, .env.example. Deployed to Vercel (mock). Headless Chromium check on the LIVE URL at 430 px and 1280 px (QA-tagged): create -> vote from a second identity -> both variants shown -> "Your turn" card publishes a new duel -> verdict -> /lab. Only console errors seen were Google Fonts connection resets on this laptop; fonts are now self-hosted.
+- [x] Step 5: README, docs/LAUNCH-POSTS.md, .env.example, LICENSE. Deployed to Vercel (mock). Headless Chromium on the LIVE URL, QA-tagged: one full pass at 430 + 1280 px (create -> vote from a second identity -> both variants -> lab; only errors were Google Fonts resets on this laptop, so fonts are now self-hosted). Later live runs pass create -> vote -> "Your turn" card publish -> verdict, but some fresh voters get "Duel not found": **Vercel runs several instances and the in-memory store is per instance.** Fully local run (one process) passes end to end with no console errors.
+
+## BLOCKER before sharing any link
+Attach Upstash (to-do 6 below). Until then the live site can lose duels/votes between server instances. Do not post launch links before /lab says "Store: Upstash Redis (shared)".
 - [x] `npm test`: 15 pass (id stability, source tags, mock 50/50, validation, filter, vote rules + exposure rules, kill switch, image flag, decision rule, Bayesian maths, SRM).
 
 ## Next exact steps (Codex or next session)

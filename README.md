@@ -78,7 +78,7 @@ npm run simulate -- --voters 300 --url http://localhost:3000     # sim traffic t
 - No accounts, no ads, no third-party scripts or fonts.
 
 ## Honest limits
-- **The live deployment is in mock mode until the Flagsmith keys and Upstash are added.** In mock mode the server plays Flagsmith: a stable hash gives the 50/50 split and flag changes live in the app's store. Without Upstash, the store is in memory, so on Vercel each server instance has its own copy and counts can split or reset.
+- **The live deployment is in mock mode until the Flagsmith keys and Upstash are added.** In mock mode the server plays Flagsmith: a stable hash gives the 50/50 split and flag changes live in the app's store. Without Upstash, the store is in memory, so on Vercel each server instance has its own copy: a duel created on one instance can be missing on another, and counts can split or reset. Upstash is required before sharing links.
 - Clearing cookies and storage creates a new identity. Rate limits make vote stuffing slow, not impossible.
 - A few untested-until-keys paths, written from the Flagsmith docs: Admin API feature-state PATCH for the rollout, the experiment results response shape (read defensively, raw JSON shown), Node SDK traffic in `simulate.mjs --flagsmith`.
 - Real traffic is the hard part. Plan: 300 exposed voters (stretch 600) from 15-25 recruited creators. If we fall short, the result is reported as underpowered.
