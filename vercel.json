@@ -1,0 +1,11 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "functions": { "api/*.js": { "maxDuration": 10 } },
+  "rewrites": [
+    { "source": "/d/:id", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|slackbot|telegrambot|linkedinbot|discordbot|skypeuripreview|redditbot|applebot).*" }], "destination": "/api/page?kind=duel&id=:id" },
+    { "source": "/v/:id", "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|slackbot|telegrambot|linkedinbot|discordbot|skypeuripreview|redditbot|applebot).*" }], "destination": "/api/page?kind=verdict&id=:id" },
+    { "source": "/d/:id", "destination": "/duel.html" },
+    { "source": "/v/:id", "destination": "/verdict.html" }
+  ]
+}
