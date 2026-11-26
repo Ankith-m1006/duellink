@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is your lead real? · DuelLink</title>
+<meta name="description" content="The honest verdict on a two-option duel.">
+<meta property="og:title" content="Is the lead real? DuelLink verdict">
+<meta property="og:image" content="/og.png">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="logo" href="/"><span class="mark" aria-hidden="true"></span>DuelLink</a><nav><a href="/">New duel</a><a href="/lab">Lab</a></nav></header>
+  <main id="main"><h2 class="q skeleton">Reading the votes…</h2></main>
+  <footer>
+    <details>
+      <summary>How the verdict is worked out</summary>
+      <p>Each vote is a yes/no between the two options. We start from a flat prior (every split equally likely) and update it with the votes (a Beta-Binomial model). "Chance the lead is real" is the probability that more than half of people like you would pick the leader. The range is the 95% credible interval for the leader's true share. A lead counts as settled at 95%. "More votes needed" assumes the current split holds.</p>
+    </details>
+  </footer>
+</div>
+<script type="module" src="/js/verdict.js"></script>
+</body>
+</html>

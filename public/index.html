@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuelLink: is your lead real?</title>
+<meta name="description" content="Two options, one link. Friends tap one, no signup. DuelLink tells you if the lead is real, or how many more votes you need.">
+<meta property="og:title" content="DuelLink: is your lead real?">
+<meta property="og:description" content="Two options, one link. Friends tap one, no signup. You get an honest verdict, not just a vote count.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="logo" href="/"><span class="mark" aria-hidden="true"></span>DuelLink</a><nav><a href="/lab">Lab</a></nav></header>
+
+  <section style="margin-top:22px">
+    <h1>7 friends said A, 5 said B. <span class="muted">Is A really better?</span></h1>
+    <p class="lede">Put two options in one link. People tap one, no signup. DuelLink tells you if the lead is real, or how many more votes it needs.</p>
+  </section>
+
+  <div id="kill" class="banner warn hidden" role="status"></div>
+
+  <form id="create" class="panel stack" autocomplete="off" novalidate>
+    <div>
+      <label class="f" for="title">What are you choosing?</label>
+      <input class="input" id="title" name="title" maxlength="90" placeholder="Which title for my launch post?" required>
+    </div>
+    <div class="opt-row">
+      <div class="opt a"><span class="tag">A</span><input class="input" id="a" name="a" maxlength="60" placeholder="First option" aria-label="Option A" required></div>
+      <div class="vs" aria-hidden="true">VS</div>
+      <div class="opt b"><span class="tag">B</span><input class="input" id="b" name="b" maxlength="60" placeholder="Second option" aria-label="Option B" required></div>
+    </div>
+    <div id="imgwrap" class="hidden">
+      <label class="small"><input type="checkbox" id="useimg"> Add a picture to each option (beta)</label>
+      <div class="imgpick" id="imgpick" style="margin-top:10px">
+        <label>Picture A<input type="file" accept="image/*" data-k="a"></label>
+        <label>Picture B<input type="file" accept="image/*" data-k="b"></label>
+      </div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn primary full" id="go" type="submit">Create my duel link</button>
+    <p class="small muted" style="margin:0">No account. Your link is ready in one tap.</p>
+  </form>
+
+  <section>
+    <h3 style="margin-bottom:12px">How it works</h3>
+    <ol class="steps">
+      <li><div><b>Make a duel.</b> A question and two options: titles, names, headlines, logos.</div></li>
+      <li><div><b>Share the link.</b> WhatsApp, X, a group chat. One tap to vote, no signup.</div></li>
+      <li><div><b>Read the verdict.</b> Not just 7 to 5: the chance the lead is real, and how many more votes would settle it.</div></li>
+    </ol>
+  </section>
+
+  <footer>DuelLink keeps an anonymous cookie id so each person votes once. No accounts, no tracking ads. <a href="/lab">See how we test DuelLink itself</a>.</footer>
+</div>
+<script type="module" src="/js/create.js"></script>
+</body>
+</html>

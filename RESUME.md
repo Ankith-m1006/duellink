@@ -9,5 +9,7 @@ Repo: github.com/Ankith-m1006/duellink (PRIVATE until submission). Commit as glo
 
 - [x] Step 2: backend (lib/, api/, server.mjs) + tests (`npm test`, 15 pass).
 
+- [x] Step 3: frontend (public/: index create, /d/<id> vote + post-vote variant, /v/<id> verdict, /lab). curl smoke test passed locally.
+
 ## Next exact step
-- Step 3: frontend pages in public/ (index create, duel vote + post-vote variant, verdict, lab).
+- Step 4: scripts/simulate.mjs (A/A + sim traffic) + scripts/setup-flagsmith.mjs, then browser check at 430/1280 px.
