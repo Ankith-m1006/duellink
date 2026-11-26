@@ -75,6 +75,8 @@ export async function track(cfg, name) {
 
 // ---------- DOM + sharing ----------
 export const $ = (s, el = document) => el.querySelector(s);
+// replaceChildren that skips null/false (the DOM would print them as text)
+export const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -99,11 +101,11 @@ export async function copy(text) {
   catch { prompt('Copy this link', text); }
 }
 
-export function shareRow(url, text) {
+export function shareRow(url, text, { copy: withCopy = true } = {}) {
   const wa = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
   const x = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   return h('div', { class: 'share' },
-    h('button', { class: 'btn sm primary', type: 'button', onclick: () => copy(url) }, 'Copy link'),
+    withCopy ? h('button', { class: 'btn sm primary', type: 'button', onclick: () => copy(url) }, 'Copy link') : null,
     h('a', { class: 'btn sm wa', href: wa, target: '_blank', rel: 'noopener' }, 'WhatsApp'),
     h('a', { class: 'btn sm ghost', href: x, target: '_blank', rel: 'noopener' }, 'Post on X'),
     navigator.share ? h('button', { class: 'btn sm ghost', type: 'button', onclick: () => navigator.share({ title: 'DuelLink', text, url }).catch(() => {}) }, 'More…') : null,

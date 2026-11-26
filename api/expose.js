@@ -9,7 +9,7 @@ import { limit } from '../lib/ratelimit.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   const who = identify(req, res);
-  if (!(await limit('event_id', who.id)).ok) return send(res, 429, { error: 'rate limited' });
+  if (who.source !== 'sim' && !(await limit('event_id', who.id)).ok) return send(res, 429, { error: 'rate limited' });
   const b = await readJson(req);
   const r = await expose({ id: who.id, source: who.source, variant: b.variant });
   send(res, r.ok ? 200 : 409, r);

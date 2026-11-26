@@ -7,7 +7,8 @@ import { limit } from '../lib/ratelimit.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   const who = identify(req, res);
-  const rl = await limit('vote_ip', ipHash(req));
+  // sim traffic (only accepted in Development / mock) comes from one machine, so it skips IP limits
+  const rl = who.source === 'sim' ? { ok: true } : await limit('vote_ip', ipHash(req));
   if (!rl.ok) return send(res, 429, { error: 'Too many votes from this network. Try again in a minute.' });
   const b = await readJson(req);
   const r = await vote({ duelId: String(b.duelId || ''), voter: who.id, option: b.option });

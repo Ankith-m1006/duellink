@@ -102,9 +102,10 @@ label.f { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2)
 .bar.a .fill { background: var(--a-soft); border-right: 3px solid var(--a); }
 .bar.b .fill { background: var(--b-soft); border-right: 3px solid var(--b); }
 .bar .lbl { position: relative; padding: 0 14px; font-weight: 600; display: flex; justify-content: space-between; width: 100%; gap: 10px; }
-.bar .lbl span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bar .lbl b { font-family: var(--display); font-variant-numeric: tabular-nums; }
-.bar.mine .lbl span:first-child::after { content: '  · your pick'; color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.bar .lbl > span { display: flex; align-items: center; min-width: 0; }
+.bar .lbl .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .lbl b { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.bar .lbl .me { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: var(--ink); color: #fff; border-radius: 6px; padding: 3px 6px; margin-right: 8px; }
 
 /* verdict */
 .verdict-head { display: flex; align-items: center; gap: 10px; }
@@ -137,7 +138,8 @@ label.f { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2)
 .yourturn.editing .preview { display: none; }
 
 /* lab */
-.grid2 { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.grid2 { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 14px 0; }
+.grid2 > section { margin: 0; }
 .kpi { font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th, .tbl td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }

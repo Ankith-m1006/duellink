@@ -45,7 +45,7 @@ function bars(choice) {
     const fill = h('div', { class: 'fill' });
     requestAnimationFrame(() => { fill.style.width = `${Math.max(2, share * 100)}%`; });
     return h('div', { class: `bar ${k}${choice === k ? ' mine' : ''}` }, fill,
-      h('div', { class: 'lbl' }, h('span', {}, duel[k]), h('b', {}, `${pct(share)} · ${duel.counts[k]}`)));
+      h('div', { class: 'lbl' }, h('span', {}, choice === k ? h('i', { class: 'me' }, 'You') : null, h('span', { class: 't' }, duel[k])), h('b', {}, `${pct(share)} · ${duel.counts[k]}`)));
   }));
 }
 

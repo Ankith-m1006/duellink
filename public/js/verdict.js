@@ -33,7 +33,7 @@ function render(r) {
       h('p', { class: 'muted', style: 'margin:0' }, 'They tap one option, no signup. Come back here for the verdict.'),
       h('div', { class: 'linkbox' }, h('input', { class: 'input', value: duelUrl(d.id), readonly: true, onclick: (e) => e.target.select(), 'aria-label': 'Duel link' }),
         h('button', { class: 'btn primary', type: 'button', onclick: () => copy(duelUrl(d.id)) }, 'Copy')),
-      shareRow(duelUrl(d.id), `${d.title} Tap one:`),
+      shareRow(duelUrl(d.id), `${d.title} Tap one:`, { copy: false }),
       h('p', { class: 'small muted', style: 'margin:0' }, 'Bookmark this page to check the verdict later.')));
   }
 
@@ -54,8 +54,8 @@ function render(r) {
   const t = total || 1;
   kids.push(h('section', { class: 'res' }, ['a', 'b'].map((k) => h('div', { class: `bar ${k}` },
     h('div', { class: 'fill', style: `width:${Math.max(2, (c[k] / t) * 100)}%` }),
-    h('div', { class: 'lbl' }, h('span', {}, d[k]), h('b', {}, `${pct(c[k] / t)} · ${c[k]}`))))));
-  kids.push(share);
+    h('div', { class: 'lbl' }, h('span', {}, h('span', { class: 't' }, d[k])), h('b', {}, `${pct(c[k] / t)} · ${c[k]}`))))));
+  if (!(isNew && r.isCreator)) kids.push(share);
   if (!r.myVote && !r.isCreator) kids.push(h('p', {}, h('a', { class: 'btn ghost', href: `/d/${d.id}` }, 'Vote on this duel')));
   main.replaceChildren(...kids);
 }

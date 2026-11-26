@@ -1,4 +1,4 @@
-import { api, $, h, pct, toast } from './app.js';
+import { api, $, h, pct, toast, fill } from './app.js';
 
 let source = 'real';
 let last;
@@ -19,13 +19,13 @@ function banner(l, fsCall) {
   const exposed = l.primary.control.n + l.primary.variant.n;
   if (d.locked) {
     el.className = 'banner mute';
-    el.replaceChildren(
+    fill(el, 
       h('div', {}, h('span', { class: 'pill mute' }, 'Collecting'), ' ', h('b', {}, `Decision locked until Sun 29 Nov, 15:00 IST`), h('span', { class: 'muted' }, ` · ${countdown(l.stopAt)} · ${exposed} exposed (${source})`)),
       h('p', { class: 'small', style: 'margin:8px 0 0' }, 'If we stopped right now (not a decision): ', h('b', {}, d.label), '. ', d.reasons.join(' ')),
       fsCall ? h('p', { class: 'small', style: 'margin:6px 0 0' }, h('b', {}, 'Flagsmith says: '), fsCall) : null);
   } else {
     el.className = `banner ${cls}`;
-    el.replaceChildren(h('div', {}, h('span', { class: `pill ${cls}` }, 'Decision'), ' ', h('b', { style: 'font-size:18px' }, d.label)), h('p', { class: 'small', style: 'margin:8px 0 0' }, d.reasons.join(' ')));
+    fill(el, h('div', {}, h('span', { class: `pill ${cls}` }, 'Decision'), ' ', h('b', { style: 'font-size:18px' }, d.label)), h('p', { class: 'small', style: 'margin:8px 0 0' }, d.reasons.join(' ')));
   }
 }
 
@@ -34,7 +34,7 @@ function arms(l) {
     const p = l.primary[v === l.control ? 'control' : 'variant'], g = l.guardrail[v === l.control ? 'control' : 'variant'];
     return h('tr', {}, h('td', {}, NAMES[v]), h('td', { class: 'n' }, p.n), h('td', { class: 'n' }, `${p.c} (${pct(p.rate)})`), h('td', { class: 'n' }, `${g.c} (${pct(g.rate)})`));
   };
-  $('#arms').replaceChildren(
+  fill($('#arms'), 
     h('h3', {}, 'The two arms'),
     h('p', { class: 'small muted', style: 'margin:0' }, `Flag `, h('code', {}, l.flag), ` (multivariate, ${l.weights[l.control]}/${l.weights[l.variant]}). Unit: one voter.`),
     h('table', { class: 'tbl' },
@@ -52,7 +52,7 @@ function ciBar([lo, hi], span) {
 function diff(l) {
   const p = l.primary, g = l.guardrail;
   const span = Math.max(0.05, Math.abs(p.credibleInterval95[0]), Math.abs(p.credibleInterval95[1])) * 1.15;
-  $('#diff').replaceChildren(
+  fill($('#diff'), 
     h('h3', {}, 'Is the lead real? (create_click, B minus A)'),
     h('div', { class: 'kpi' }, pp(p.diff)),
     ciBar(p.credibleInterval95, span),
@@ -68,7 +68,7 @@ function diff(l) {
 function checks(l) {
   const s = l.srm;
   const w = Object.entries(l.warnings || {});
-  $('#checks').replaceChildren(
+  fill($('#checks'), 
     h('h3', {}, 'Health checks'),
     h('div', { class: 'flagrow' }, h('div', {}, h('b', {}, 'Even split (SRM)'), h('div', { class: 'small muted' }, `A ${l.primary.control.n} · B ${l.primary.variant.n} vs planned 50/50 · chi² ${s.chi2.toFixed(2)}, p = ${s.p < 0.001 ? s.p.toExponential(1) : s.p.toFixed(3)}`)),
       h('span', { class: `pill ${s.srm ? 'bad' : 'ok'}` }, s.srm ? 'Mismatch' : 'OK')),
@@ -94,7 +94,7 @@ function findStats(obj, path = [], out = []) {
 function fsPanel(fs, mode) {
   const el = $('#fs');
   if (!fs) {
-    el.replaceChildren(h('h3', {}, 'Flagsmith Experimentation results'),
+    fill(el, h('h3', {}, 'Flagsmith Experimentation results'),
       h('div', { class: 'banner mute small' }, mode.results === 'off' ? 'Not connected in this deployment (no admin key / experiment id). The numbers on this page come from our local event copy, labelled as the fallback.' : 'Waiting for the first results.'),
       h('p', { class: 'small muted', style: 'margin:0' }, 'When connected, this panel reads the experiment results from the Flagsmith Admin API (refreshed at most every 5 minutes) and shows Flagsmith\'s lift, credible interval and win probability.'));
     return null;
@@ -103,7 +103,7 @@ function fsPanel(fs, mode) {
   let call = null;
   const intervals = rows.map((r) => (Array.isArray(r.ci) ? r.ci : r.ci && typeof r.ci === 'object' ? [r.ci.lower ?? r.ci.low ?? r.ci[0], r.ci.upper ?? r.ci.high ?? r.ci[1]] : null)).filter((x) => x && x.every((v) => typeof v === 'number'));
   if (intervals.length) call = intervals.some(([lo, hi]) => lo < 0 && hi > 0) ? 'inconclusive (interval crosses zero)' : 'interval excludes zero';
-  el.replaceChildren(h('h3', {}, 'Flagsmith Experimentation results'),
+  fill(el, h('h3', {}, 'Flagsmith Experimentation results'),
     h('p', { class: 'small muted', style: 'margin:0' }, `Read ${new Date(fs.at).toLocaleTimeString()} from the Flagsmith API.`, fs.error ? ` Last refresh failed: ${fs.error}` : ''),
     call ? h('div', { class: `banner ${call.startsWith('inconclusive') ? 'warn' : 'ok'} small` }, h('b', {}, 'Flagsmith: '), call) : null,
     rows.length ? h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Row'), h('th', {}, 'Lift'), h('th', {}, 'Interval'), h('th', {}, 'Win prob.'))),
@@ -125,7 +125,7 @@ function flags(f, mode) {
   const ks = f.kill_switch || {}, img = f.image_duels || {};
   let imgCfg = {}; try { imgCfg = JSON.parse(img.value || '{}'); } catch { /* keep default */ }
   const pctIn = h('input', { class: 'input', type: 'number', min: 0, max: 100, step: 5, value: imgCfg.rollout_percent ?? 0, style: 'width:90px', 'aria-label': 'Image rollout percent' });
-  $('#flags').replaceChildren(
+  fill($('#flags'), 
     h('h3', {}, 'Flags (moderation + rollout)'),
     h('p', { class: 'small muted', style: 'margin:0' }, `Flag reads: ${mode.flags === 'live' ? 'Flagsmith (live)' : 'mock store (no keys in this deployment)'}. Admin writes: ${mode.admin === 'live' ? 'Flagsmith Admin API' : 'mock store'}.`),
     h('div', { class: 'flagrow' }, h('div', {}, h('code', {}, 'post_vote_cta'), h('div', { class: 'small muted' }, 'Multivariate experiment flag: plain_link / your_turn_card')), h('span', { class: 'pill ok' }, last?.local?.rolledOut ? `100% ${last.local.rolledOut}` : 'experiment')),
@@ -141,7 +141,7 @@ function rollout(l) {
   const winner = h('select', { class: 'input', 'aria-label': 'Winner' }, h('option', { value: l.control }, NAMES[l.control]), h('option', { value: l.variant }, NAMES[l.variant]));
   if (l.decision.call === 'ship_variant') winner.value = l.variant;
   const over = h('input', { type: 'checkbox', id: 'override' });
-  $('#rollout').replaceChildren(
+  fill($('#rollout'), 
     h('h3', {}, 'Human-approved rollout'),
     h('p', { class: 'small', style: 'margin:0' }, 'Sends 100% of voters to one arm via the Flagsmith Admin API, then closes the experiment. Uses the name and passcode above; the audit log records who and when.'),
     l.rolledOut ? h('div', { class: 'banner ok small' }, `Rolled out: ${NAMES[l.rolledOut]} at 100%.`) : null,
@@ -153,7 +153,7 @@ function rollout(l) {
 
 function audit(a) {
   const rows = a.entries || [];
-  $('#audit').replaceChildren(...(rows.length ? rows.map((e) => h('div', {}, h('span', { class: 'muted' }, new Date(e.at).toLocaleString()), ' · ', h('b', {}, e.actor || '?'), ' · ',
+  fill($('#audit'), ...(rows.length ? rows.map((e) => h('div', {}, h('span', { class: 'muted' }, new Date(e.at).toLocaleString()), ' · ', h('b', {}, e.actor || '?'), ' · ',
     e.action === 'winner_rollout' ? `rolled out ${e.winner} to ${e.percent}%${e.override ? ' (override)' : ''} [rule: ${e.decision}]`
       : e.action === 'flag_change' ? `${e.flag}: ${JSON.stringify(e.before?.enabled)} → ${JSON.stringify(e.after?.enabled)}${e.after?.value && e.flag !== 'kill_switch' ? ` ${e.after.value}` : ''}`
         : e.text || e.action, h('span', { class: 'muted' }, ` (${e.via || e.source || ''})`))) : [h('p', { class: 'muted' }, 'No changes yet.')]));

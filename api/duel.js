@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'GET or POST' });
   const body = await readJson(req);
   if (body.__tooLarge) return send(res, 413, { error: 'Too large. Try smaller images.' });
-  for (const [kind, key] of [['create_id', who.id], ['create_ip', ipHash(req)]]) {
+  for (const [kind, key] of who.source === 'sim' ? [] : [['create_id', who.id], ['create_ip', ipHash(req)]]) {
     const r = await limit(kind, key);
     if (!r.ok) return send(res, 429, { error: 'Slow down a little: too many new duels. Try again in a few minutes.' });
   }
