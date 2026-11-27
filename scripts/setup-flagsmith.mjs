@@ -33,7 +33,7 @@ const FEATURES = [
 const SEGMENTS = [
   { name: 'sim_traffic', description: 'Scripted voters (trait source=sim). Development only; disclosed.', rules: [{ type: 'ALL', rules: [{ type: 'ANY', conditions: [{ property: 'source', operator: 'EQUAL', value: 'sim' }] }] }] },
   { name: 'qa_traffic', description: 'Our own test devices (trait source=qa, set by ?qa=1). Excluded from the real analysis.', rules: [{ type: 'ALL', rules: [{ type: 'ANY', conditions: [{ property: 'source', operator: 'EQUAL', value: 'qa' }] }] }] },
-  { name: 'image_duels_rollout', description: 'Staged rollout bucket for image_duels. Raise the percentage 10 -> 50 -> 100.', rules: [{ type: 'ALL', rules: [{ type: 'ANY', conditions: [{ property: '', operator: 'PERCENTAGE_SPLIT', value: '10' }] }] }] },
+  { name: 'image_duels_rollout', description: 'Staged rollout bucket for image_duels. Raise the percentage 10 -> 50 -> 100.', rules: [{ type: 'ALL', rules: [{ type: 'ANY', conditions: [{ property: null, operator: 'PERCENTAGE_SPLIT', value: '10' }] }] }] },
 ];
 
 const existing = await api(`projects/${PROJECT}/features/?page_size=100`);
