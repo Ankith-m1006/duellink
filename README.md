@@ -5,7 +5,7 @@
 Toggle Wars (WeMakeDevs x Flagsmith), **Track 01: Test Something Real**. DuelLink also runs a pre-registered A/B test on itself with Flagsmith Experimentation, and grades that experiment with the same "is the lead real?" question on a public `/lab` page.
 
 - Live: https://duellink-six.vercel.app (live Flagsmith Cloud project, Production environment; shared Upstash store)
-- Result: see **"Result"** below (written at the fixed stop time)
+- Result: see **"Result"** below (read at 10:00 IST on Sun 29 Nov, because the submission window closes at 12:00; see Deviation 4 in EXPERIMENT.md)
 - Experiment pre-registration: [EXPERIMENT.md](EXPERIMENT.md) (committed before any code; check the git history)
 - Launch posts for recruiting creators: [docs/LAUNCH-POSTS.md](docs/LAUNCH-POSTS.md)
 
@@ -77,6 +77,23 @@ npm run simulate -- --voters 300 --url http://localhost:3000     # sim traffic t
 - One vote per identity per duel (HttpOnly first-party cookie, mirrored in localStorage). Rate limits per identity and per salted IP hash; raw IPs are never stored. Per-duel cap.
 - Word filter with letter-swap handling, plus no links, emails or phone numbers in duels. The `kill_switch` flag is the real response to an abuse spike.
 - No accounts, no ads, no third-party scripts or fonts.
+
+## Result (real traffic only, read Sun 29 Nov 2026, 10:00 IST)
+
+**Inconclusive and underpowered. `plain_link` stays the default. Nothing was rolled out.**
+
+| | A · plain link | B · "Your turn" card |
+|---|---|---|
+| Exposed real voters | 3 | 3 |
+| `create_click` | 0 (0%) | 0 (0%) |
+| `duel_published` (guardrail) | 0 (0%) | 0 (0%) |
+
+- create_click difference: +0.0 pts, 95% credible interval about -47 to +47 pts, so the interval crosses zero. P(B > A) = 0.51.
+- Sample-ratio check: 3 vs 3, p = 1.0, no SRM.
+- 6 exposed real voters against a planned minimum of 300, so the rule labels this **underpowered**. With these numbers the honest answer is "we don't know yet", and that is what /lab says.
+- Flagsmith's own results for experiment 1473 count 1 control and 2 variation identities and no inference (it needs 50 identities and 5 conversions per arm). Our local copy counts 3 and 3; the gap is small numbers plus identities Flagsmith had not yet processed, and neither number changes the call.
+- What it would take: at a 10% base rate, about 200 exposed voters per arm to detect a 2x effect with about 89% power (EXPERIMENT.md, section 6).
+- The pipeline itself was proven separately in the disclosed Development rehearsal (400 simulated voters, Flagsmith found the planted effect at 99.7%). Simulated traffic is not part of this result.
 
 ## Honest limits
 - Without Flagsmith keys the app runs in **mock mode** (the server plays Flagsmith with a stable 50/50 hash), and without Upstash the store is in memory per server instance. The live deployment has both connected.
