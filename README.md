@@ -4,7 +4,8 @@
 
 Toggle Wars (WeMakeDevs x Flagsmith), **Track 01: Test Something Real**. DuelLink also runs a pre-registered A/B test on itself with Flagsmith Experimentation, and grades that experiment with the same "is the lead real?" question on a public `/lab` page.
 
-- Live: https://duellink-six.vercel.app (currently in **mock mode**, see "Honest limits")
+- Live: https://duellink-six.vercel.app (live Flagsmith Cloud project, Production environment; shared Upstash store)
+- Result: see **"Result"** below (written at the fixed stop time)
 - Experiment pre-registration: [EXPERIMENT.md](EXPERIMENT.md) (committed before any code; check the git history)
 - Launch posts for recruiting creators: [docs/LAUNCH-POSTS.md](docs/LAUNCH-POSTS.md)
 
@@ -27,7 +28,7 @@ The maths (`lib/stats.js`, no dependencies): each vote is a yes/no between the t
 - **Primary metric:** `create_click` per exposed voter. **Guardrail:** `duel_published` per exposed voter (must not lose).
 - **Power:** MDE about 2x (10% to 20%) at 300-600 exposures. A copy-only tweak would have been undetectable, so the treatment is deliberately bold.
 - **Stop:** fixed, Sun 29 Nov 2026 15:00 IST. **Decision rule:** ship only if the 95% interval for the difference is above zero and the guardrail holds; an SRM failure invalidates the test; otherwise we report **inconclusive**.
-- **Rehearsal:** offline A/A (`npm run simulate -- --aa --runs 400` gave a 2.0% false "ship" rate) and a power check (10% vs 20% at 200 per arm: 82% of runs called it), then a pipeline A/A in the Flagsmith Development environment.
+- **Rehearsal:** offline A/A (`npm run simulate -- --aa --runs 400` gave a 2.0% false "ship" rate) and a power check (10% vs 20% at 200 per arm: 82% of runs called it), then an A/B **pipeline rehearsal** in the Flagsmith Development environment (400 simulated voters, experiment 1833): Flagsmith's exposure counts matched ours exactly (203 / 197) and its engine found the planted effect (99.7% chance to win). Deviations from the plan are listed at the end of EXPERIMENT.md.
 
 ## How Flagsmith is used (every flag, and why)
 Remove Flagsmith and DuelLink loses its experiment, its moderation response and its rollouts.
@@ -78,9 +79,9 @@ npm run simulate -- --voters 300 --url http://localhost:3000     # sim traffic t
 - No accounts, no ads, no third-party scripts or fonts.
 
 ## Honest limits
-- **The live deployment is in mock mode until the Flagsmith keys and Upstash are added.** In mock mode the server plays Flagsmith: a stable hash gives the 50/50 split and flag changes live in the app's store. Without Upstash, the store is in memory, so on Vercel each server instance has its own copy: a duel created on one instance can be missing on another, and counts can split or reset. Upstash is required before sharing links.
+- Without Flagsmith keys the app runs in **mock mode** (the server plays Flagsmith with a stable 50/50 hash), and without Upstash the store is in memory per server instance. The live deployment has both connected.
 - Clearing cookies and storage creates a new identity. Rate limits make vote stuffing slow, not impossible.
-- A few untested-until-keys paths, written from the Flagsmith docs: Admin API feature-state PATCH for the rollout, the experiment results response shape (read defensively, raw JSON shown), Node SDK traffic in `simulate.mjs --flagsmith`.
+- Flagsmith experimentation is beta. Our variation option has no key, so the results API reports it as `""` and the dashboard shows "Variant_1 · collecting data" even when the API has inference; `/lab` reads the API. The guardrail metric is computed from our local copy for the Production experiment (not linked there in Flagsmith). Flagsmith's audit-log endpoint returned HTTP 500 on 29 Nov; `/lab` falls back to our own log.
 - Real traffic is the hard part. Plan: 300 exposed voters (stretch 600) from 15-25 recruited creators. If we fall short, the result is reported as underpowered.
 - Simulated traffic is always tagged `source=sim`, runs only against Development, and is never counted in the real result.
 

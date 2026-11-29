@@ -78,4 +78,9 @@ Computed on **real traffic only** (trait `source=real`), from Flagsmith's own re
 - SRM (rule 1), exposures without votes, conversions from ids that were never exposed (dropped and counted), a single duel providing more than 30% of exposures (reported), heavy QA share.
 
 ## Deviations
-(none yet)
+Written Sun 29 Nov 2026, ~08:00 IST, before the stop time. The numbers above are unchanged.
+
+1. **Rehearsal order (section 10).** The Production experiment (Flagsmith id 1473) was started on Fri 27 Nov before the pipeline rehearsal ran. The A/B rehearsal (section 10, step 3) ran on Sun 29 Nov in the **Development** environment, as its own Flagsmith experiment ("REHEARSAL (simulated)", id 1833): 400 simulated voters, all tagged `source=sim`, assumed effect 10% → 20%, sent through the real SDK path by `scripts/simulate.mjs --flagsmith` against a local server with an in-memory store. Nothing reached Production or the shared store. The offline A/A (step 1) ran on 26 Nov; the pipeline A/A (step 2) was not run.
+   Rehearsal outcome: Flagsmith counted 203 control / 197 variation exposures, exactly matching our local copy (SRM p = 0.76). Flagsmith's own inference on `create_click`: chance to win 99.7%, relative lift +298% (interval +86% to +511%); on `duel_published`: 97.7%. The planted effect was detected. The observed variant rate (29%) came out above the planted 20%; this is one simulated run and is not a result.
+2. **Guardrail in Flagsmith.** In the Production experiment only `create_click` is attached as a Flagsmith metric; the guardrail `duel_published` exists as a Flagsmith metric but was not linked to experiment 1473. The guardrail in the decision is computed from our local event copy (labelled on /lab). The Development rehearsal has both metrics attached.
+3. **Variant label.** The multivariate option `your_turn_card` has no key in Flagsmith, so the results API reports it under the key `""` and the Flagsmith dashboard shows it as "Variant_1" with "collecting data" even when the API returns inference. /lab reads the API and labels `""` as B · "Your turn".
