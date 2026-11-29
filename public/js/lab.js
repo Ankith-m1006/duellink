@@ -99,6 +99,8 @@ function fsPanel(fs, mode) {
       h('p', { class: 'small muted', style: 'margin:0' }, 'When connected, this panel reads the experiment results from the Flagsmith Admin API (refreshed at most every 5 minutes) and shows Flagsmith\'s lift, credible interval and win probability.'));
     return null;
   }
+  const metrics = fs.data?.results?.payload?.metrics;
+  if (Array.isArray(metrics)) return fsPanelKnown(el, fs, metrics);
   const rows = findStats(fs.data);
   let call = null;
   const intervals = rows.map((r) => (Array.isArray(r.ci) ? r.ci : r.ci && typeof r.ci === 'object' ? [r.ci.lower ?? r.ci.low ?? r.ci[0], r.ci.upper ?? r.ci.high ?? r.ci[1]] : null)).filter((x) => x && x.every((v) => typeof v === 'number'));
@@ -108,6 +110,40 @@ function fsPanel(fs, mode) {
     call ? h('div', { class: `banner ${call.startsWith('inconclusive') ? 'warn' : 'ok'} small` }, h('b', {}, 'Flagsmith: '), call) : null,
     rows.length ? h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, 'Row'), h('th', {}, 'Lift'), h('th', {}, 'Interval'), h('th', {}, 'Win prob.'))),
       h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, String(r.name)), h('td', {}, JSON.stringify(r.lift ?? '')), h('td', {}, JSON.stringify(r.ci ?? '')), h('td', {}, JSON.stringify(r.win ?? '')))))) : h('p', { class: 'small' }, 'Flagsmith shows "Collecting data" until each variation has 50+ identities and 5+ conversions.'),
+    h('details', {}, h('summary', { class: 'small' }, 'Raw response'), h('pre', {}, JSON.stringify(fs.data ?? fs, null, 2))));
+  return call;
+}
+
+// Flagsmith results shape (seen live, 29 Nov): payload.metrics[] = { metric_id, variants: { control: {n, sum}, "": {n, sum} },
+// inference: { "": { lift, ci_low, ci_high, chance_to_win } | null } }. lift and the interval are relative to control
+// (2.98 = +298%). Flagsmith keys our variation "" because its multivariate option has no key, so "" = your_turn_card.
+const METRIC_NAMES = { 1542: 'create_click', 1543: 'duel_published', 1877: 'create_click', 1878: 'duel_published' };
+const pctRel = (x) => `${x >= 0 ? '+' : ''}${Math.round(x * 100)}%`;
+function fsPanelKnown(el, fs, metrics) {
+  const res = fs.data.results;
+  const rate = (v) => (v && v.n ? `${v.sum ?? 0}/${v.n} (${(((v.sum ?? 0) / v.n) * 100).toFixed(1)}%)` : '0');
+  const rows = metrics.map((m) => {
+    const vars = m.variants || {};
+    const ctl = vars.control;
+    const varKey = Object.keys(vars).find((k) => k !== 'control');
+    const inf = m.inference?.[varKey ?? ''] || null;
+    return { name: METRIC_NAMES[m.metric_id] || `metric ${m.metric_id}`, ctl, vr: varKey !== undefined ? vars[varKey] : null, inf };
+  });
+  const first = rows[0]?.inf;
+  const call = first && typeof first.ci_low === 'number' ? (first.ci_low < 0 && first.ci_high > 0 ? 'inconclusive (interval crosses zero)' : 'interval excludes zero') : null;
+  fill(el, h('h3', {}, 'Flagsmith Experimentation results'),
+    h('p', { class: 'small muted', style: 'margin:0' }, `Flagsmith's own Bayesian engine, read ${new Date(fs.at).toLocaleTimeString()} from the Admin API${res.is_final ? ' (final)' : ''}.`, fs.error ? ` Last refresh failed: ${fs.error}` : ''),
+    call ? h('div', { class: `banner ${call.startsWith('inconclusive') ? 'warn' : 'ok'} small` }, h('b', {}, 'Flagsmith: '), call) : null,
+    h('table', { class: 'tbl' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Metric'), h('th', {}, 'A · plain link'), h('th', {}, 'B · "Your turn"'), h('th', {}, 'Lift (95% interval)'), h('th', {}, 'Chance B wins'))),
+      h('tbody', {}, rows.map((r) => h('tr', {},
+        h('td', {}, h('code', {}, r.name)),
+        h('td', {}, rate(r.ctl)),
+        h('td', {}, rate(r.vr)),
+        h('td', {}, r.inf ? `${pctRel(r.inf.lift)} (${pctRel(r.inf.ci_low)} to ${pctRel(r.inf.ci_high)})` : 'collecting data'),
+        h('td', {}, r.inf ? `${(r.inf.chance_to_win * 100).toFixed(1)}%` : '—'))))),
+    rows.some((r) => !r.inf) ? h('p', { class: 'small muted' }, 'Flagsmith shows "collecting data" until each arm has 50+ identities and 5+ conversions.') : null,
+    h('p', { class: 'small muted', style: 'margin:0' }, 'Flagsmith labels our variation with an empty key (the option has no key); this page shows it as B · "Your turn".'),
     h('details', {}, h('summary', { class: 'small' }, 'Raw response'), h('pre', {}, JSON.stringify(fs.data ?? fs, null, 2))));
   return call;
 }
